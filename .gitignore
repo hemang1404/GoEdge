@@ -1,8 +1,8 @@
 # GoEdge binaries
-goedge
-goedge.exe
-demobackend
-demobackend.exe
+/goedge
+/goedge.exe
+/demobackend
+/demobackend.exe
 
 # IDE
 .idea/
