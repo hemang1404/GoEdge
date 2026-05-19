@@ -1,0 +1,109 @@
+# ============================================================================
+# GoEdge — Docker Compose Stack
+# ============================================================================
+# Full development environment with:
+#   - GoEdge reverse proxy (port 8080)
+#   - 3 demo backend services (ports 8081-8083)
+#   - Prometheus metrics collection (port 9090)
+#
+# Usage:
+#   docker-compose -f deployments/docker-compose.yml up --build
+#
+# Test commands:
+#   curl http://localhost:8080/              # Normal request
+#   curl http://localhost:8080/slow          # Test timeouts
+#   curl http://localhost:8080/fail          # Test retries
+#   curl http://localhost:8080/flaky         # Test intermittent failures
+#   curl http://localhost:8080/metrics       # Prometheus metrics
+#   open http://localhost:9090               # Prometheus UI
+# ============================================================================
+
+version: "3.8"
+
+services:
+  # ──────────────────────────────────────────────────────────────────────
+  # GoEdge Reverse Proxy
+  # ──────────────────────────────────────────────────────────────────────
+  goedge:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile
+    container_name: goedge-proxy
+    ports:
+      - "8080:8080"
+    volumes:
+      - ../configs/goedge.yaml:/app/configs/goedge.yaml:ro
+    depends_on:
+      backend1:
+        condition: service_started
+      backend2:
+        condition: service_started
+      backend3:
+        condition: service_started
+    networks:
+      - goedge-net
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────────────────────────────────
+  # Demo Backend Services
+  # Each backend runs the same binary with different SERVICE_NAME and PORT
+  # ──────────────────────────────────────────────────────────────────────
+  backend1:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile.backend
+    container_name: goedge-backend1
+    environment:
+      - SERVICE_NAME=backend1
+      - PORT=8081
+    ports:
+      - "8081:8081"
+    networks:
+      - goedge-net
+    restart: unless-stopped
+
+  backend2:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile.backend
+    container_name: goedge-backend2
+    environment:
+      - SERVICE_NAME=backend2
+      - PORT=8082
+    ports:
+      - "8082:8082"
+    networks:
+      - goedge-net
+    restart: unless-stopped
+
+  backend3:
+    build:
+      context: ..
+      dockerfile: deployments/Dockerfile.backend
+    container_name: goedge-backend3
+    environment:
+      - SERVICE_NAME=backend3
+      - PORT=8083
+    ports:
+      - "8083:8083"
+    networks:
+      - goedge-net
+    restart: unless-stopped
+
+  # ──────────────────────────────────────────────────────────────────────
+  # Prometheus — Metrics Collection
+  # ──────────────────────────────────────────────────────────────────────
+  prometheus:
+    image: prom/prometheus:v2.51.0
+    container_name: goedge-prometheus
+    ports:
+      - "9090:9090"
+    volumes:
+      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro
+    networks:
+      - goedge-net
+    restart: unless-stopped
+
+networks:
+  goedge-net:
+    driver: bridge

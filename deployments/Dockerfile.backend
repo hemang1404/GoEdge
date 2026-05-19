@@ -1,0 +1,33 @@
+# ============================================================================
+# Demo Backend — Multi-stage Docker build
+# ============================================================================
+# Simple Go HTTP server for testing GoEdge proxy functionality.
+# Uses the same build pattern as the main GoEdge Dockerfile.
+# ============================================================================
+
+# Build stage
+FROM golang:1.22-alpine AS builder
+
+WORKDIR /app
+
+COPY go.mod go.sum ./
+RUN go mod download
+
+COPY . .
+
+RUN CGO_ENABLED=0 GOOS=linux go build -ldflags="-s -w" -o /demobackend ./internal/demobackend
+
+# Runtime stage
+FROM alpine:3.19
+
+RUN apk --no-cache add ca-certificates
+RUN addgroup -S backend && adduser -S backend -G backend
+
+WORKDIR /app
+COPY --from=builder /demobackend .
+
+USER backend
+
+EXPOSE 8081
+
+ENTRYPOINT ["./demobackend"]

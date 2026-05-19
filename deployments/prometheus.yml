@@ -1,0 +1,23 @@
+# ============================================================================
+# Prometheus Configuration for GoEdge
+# ============================================================================
+# Scrapes the GoEdge proxy's /metrics endpoint every 15 seconds.
+#
+# Available metrics:
+#   - goedge_requests_total          (counter) Total HTTP requests
+#   - goedge_request_duration_seconds (histogram) Request latency
+#   - goedge_backend_failures_total   (counter) Backend failures
+#   - goedge_retries_total            (counter) Retry attempts
+#   - goedge_backends_alive           (gauge) Healthy backend count
+# ============================================================================
+
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  - job_name: "goedge"
+    static_configs:
+      - targets: ["goedge:8080"]
+    metrics_path: /metrics
+    scrape_interval: 5s
