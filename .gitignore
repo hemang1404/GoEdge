@@ -1,0 +1,23 @@
+# GoEdge binaries
+goedge
+goedge.exe
+demobackend
+demobackend.exe
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Go
+*.test
+*.out
+coverage.txt
+
+# Docker
+docker-compose.override.yml
