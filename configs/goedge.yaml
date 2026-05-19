@@ -1,0 +1,36 @@
+# GoEdge Configuration
+# ====================
+# All durations use Go duration format: "10s", "2s", "100ms", etc.
+# Environment variable overrides use the GOEDGE_ prefix.
+# Example: GOEDGE_SERVER_PORT=9090 overrides server.port
+
+server:
+  port: 8080
+  read_timeout: 15s
+  write_timeout: 15s
+  idle_timeout: 60s
+
+load_balancer:
+  # Supported strategies: round_robin, least_connections, random
+  strategy: round_robin
+
+health_check:
+  enabled: true
+  interval: 10s
+  timeout: 2s
+  path: /health
+
+retry:
+  max_attempts: 3
+  delay: 100ms
+
+backends:
+  - url: http://backend1:8081
+  - url: http://backend2:8082
+  - url: http://backend3:8083
+
+logging:
+  # Levels: debug, info, warn, error
+  level: info
+  # Formats: json, console
+  format: json
